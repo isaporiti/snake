@@ -18,6 +18,7 @@ const (
 	screenHeight    = 300
 	cellLength      = 10
 	tickRateInitial = 20
+	maxCells        = 600
 )
 
 func main() {
@@ -89,10 +90,10 @@ func (g *game) Update() error {
 
 func (g *game) CheckEat() {
 	if g.Snake.Head().Equals(g.Food) {
+		g.Snake.Grow()
 		g.Score++
 		g.updateScoreText()
 		g.SpawnFood()
-		g.Snake.Cells = append(g.Snake.Cells, g.Snake.Cells[len(g.Snake.Cells)-1])
 		g.TickRate = max(5, g.TickRate-1)
 	}
 }
@@ -136,17 +137,27 @@ func (g *game) SpawnFood() {
 }
 
 type Snake struct {
-	// TODO: change to [600]Cell for performance
-	Cells     []Cell
+	Cells     [maxCells]Cell
+	Len       int
 	Direction Direction
+}
+
+func (s *Snake) Grow() {
+	tail := s.Cells[s.Len-1]
+	s.Len++
+	newTail := s.Cells[s.Len-1]
+	newTail.Type = CellTypeSnake
+	newTail.X = tail.X
+	newTail.Y = tail.Y
+	s.Cells[s.Len-1] = newTail
 }
 
 func NewSnake() Snake {
 	s := Snake{
-		Cells:     make([]Cell, 3),
 		Direction: DirectionRight,
+		Len:       3,
 	}
-	for i := range s.Cells {
+	for i := range s.Len {
 		s.Cells[i] = Cell{X: 100 - i*cellLength, Y: 100, Type: CellTypeSnake}
 	}
 	return s
@@ -174,6 +185,7 @@ func (s *Snake) Move(width, height int) {
 		newHead.Y = head.Y
 	}
 
+	// wrap around
 	if newHead.X < 0 {
 		newHead.X = width - cellLength
 	} else if newHead.X >= width {
@@ -185,7 +197,8 @@ func (s *Snake) Move(width, height int) {
 		newHead.Y = 0
 	}
 
-	s.Cells = append([]Cell{newHead}, s.Cells[:len(s.Cells)-1]...)
+	copy(s.Cells[1:s.Len], s.Cells[0:s.Len-1])
+	s.Cells[0] = newHead
 }
 
 func (s *Snake) Draw(screen *ebiten.Image) {

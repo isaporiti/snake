@@ -24,7 +24,9 @@ const (
 func main() {
 	ebiten.SetWindowTitle("Snake")
 	ebiten.SetWindowSize(screenWidth, screenHeight)
-	if err := ebiten.RunGame(NewGame(screenWidth, screenHeight)); err != nil {
+	newGame := game{}
+	InitGame(screenWidth, screenHeight, &newGame)
+	if err := ebiten.RunGame(&newGame); err != nil {
 		log.Fatal(err)
 	}
 }
@@ -45,16 +47,13 @@ type game struct {
 	TickRate int
 }
 
-func NewGame(width, height int) *game {
-	g := &game{
-		Width:    width,
-		Height:   height,
-		Snake:    NewSnake(),
-		TickRate: tickRateInitial,
-	}
-	g.SpawnFood()
-	g.updateScoreText()
-	return g
+func InitGame(width, height int, game *game) {
+	game.Width = width
+	game.Height = height
+	game.Snake = NewSnake()
+	game.TickRate = tickRateInitial
+	game.SpawnFood()
+	game.updateScoreText()
 }
 
 func (g *game) Layout(_ int, _ int) (screenWidth int, screenHeight int) {

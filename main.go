@@ -67,12 +67,12 @@ func (g *game) Draw(screen *ebiten.Image) {
 	text.Draw(
 		screen,
 		g.ScoreText,
-		basicfont.Face7x13, 10, 20, color.White,
+		basicfont.Face7x13, 10, 20, colorWhite,
 	)
 	text.Draw(
 		screen,
 		g.HighScoreText,
-		basicfont.Face7x13, 10, 40, color.White,
+		basicfont.Face7x13, 10, 40, colorWhite,
 	)
 }
 
@@ -236,16 +236,25 @@ const (
 	CellTypeFood
 )
 
-func (c Cell) Color() color.Color {
+var (
+	colorWhite = color.RGBA{255, 255, 255, 255}
+	colorBlack = color.RGBA{0, 0, 0, 255}
+	colorGreen = color.RGBA{34, 139, 34, 255}
+)
+
+func (c Cell) Color() color.RGBA {
 	switch c.Type {
 	case CellTypeSnake:
-		return color.RGBA{34, 139, 34, 255}
+		return colorGreen
+
 	case CellTypeFood:
-		return color.White
+		return colorWhite
+
 	case CellTypeEmpty:
 		fallthrough
+
 	default:
-		return color.Black
+		return colorBlack
 	}
 }
 

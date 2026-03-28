@@ -5,6 +5,7 @@ import (
 	"log"
 	"slices"
 	"strconv"
+	"time"
 
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/text"
@@ -14,12 +15,16 @@ import (
 )
 
 const (
-	screenWidth     = 200
-	screenHeight    = 300
-	cellLength      = 10
-	tickRateInitial = 20
-	maxCells        = 600
+	screenWidth         = 200
+	screenHeight        = 300
+	cellLength          = 10
+	tickRateInitial     = 20
+	maxCells            = 600
+	cols            int = screenWidth / cellLength
+	rows            int = screenHeight / cellLength
 )
+
+var rng = rand.New(rand.NewSource(uint64(time.Now().UnixNano())))
 
 func main() {
 	ebiten.SetWindowTitle("Snake")
@@ -119,8 +124,8 @@ func (g *game) CheckGameOver() {
 func (g *game) SpawnFood() {
 	food := Cell{Type: CellTypeFood}
 	for {
-		food.X = rand.Intn(g.Width/cellLength) * cellLength
-		food.Y = rand.Intn(g.Height/cellLength) * cellLength
+		food.X = rng.Intn(cols) * cellLength
+		food.Y = rng.Intn(rows) * cellLength
 		available := true
 		for _, cell := range g.Snake.Cells {
 			if cell.Equals(food) {

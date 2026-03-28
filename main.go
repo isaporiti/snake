@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"image/color"
 	"log"
+	"slices"
 
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/text"
@@ -93,17 +94,14 @@ func (g *game) CheckEat() {
 
 func (g *game) CheckGameOver() {
 	head := g.Snake.Head()
-	for _, cell := range g.Snake.Cells[1:] {
-		if head.Equals(cell) {
-			if g.Score > g.HighScore {
-				g.HighScore = g.Score
-			}
-			g.Score = 0
-			g.TickRate = tickRateInitial
-			g.Snake = NewSnake()
-			g.SpawnFood()
-			break
+	if slices.ContainsFunc(g.Snake.Cells[1:], head.Equals) {
+		if g.Score > g.HighScore {
+			g.HighScore = g.Score
 		}
+		g.Score = 0
+		g.TickRate = tickRateInitial
+		g.Snake = NewSnake()
+		g.SpawnFood()
 	}
 }
 

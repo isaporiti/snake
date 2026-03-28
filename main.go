@@ -1,10 +1,10 @@
 package main
 
 import (
-	"fmt"
 	"image/color"
 	"log"
 	"slices"
+	"strconv"
 
 	"github.com/hajimehoshi/ebiten/v2"
 	"github.com/hajimehoshi/ebiten/v2/text"
@@ -29,10 +29,13 @@ func main() {
 }
 
 type game struct {
-	Width     int
-	Height    int
-	Score     int
-	HighScore int
+	Width  int
+	Height int
+
+	Score         int
+	HighScore     int
+	ScoreText     string
+	HighScoreText string
 
 	Snake Snake
 	Food  Cell
@@ -49,6 +52,7 @@ func NewGame(width, height int) *game {
 		TickRate: tickRateInitial,
 	}
 	g.SpawnFood()
+	g.updateScoreText()
 	return g
 }
 
@@ -61,12 +65,12 @@ func (g *game) Draw(screen *ebiten.Image) {
 	g.Food.Draw(screen)
 	text.Draw(
 		screen,
-		fmt.Sprintf("Score: %d", g.Score),
+		g.ScoreText,
 		basicfont.Face7x13, 10, 20, color.White,
 	)
 	text.Draw(
 		screen,
-		fmt.Sprintf("High Score: %d", g.HighScore),
+		g.HighScoreText,
 		basicfont.Face7x13, 10, 40, color.White,
 	)
 }
@@ -86,10 +90,16 @@ func (g *game) Update() error {
 func (g *game) CheckEat() {
 	if g.Snake.Head().Equals(g.Food) {
 		g.Score++
+		g.updateScoreText()
 		g.SpawnFood()
 		g.Snake.Cells = append(g.Snake.Cells, g.Snake.Cells[len(g.Snake.Cells)-1])
 		g.TickRate = max(5, g.TickRate-1)
 	}
+}
+
+func (g *game) updateScoreText() {
+	g.ScoreText = "Score: " + strconv.Itoa(g.Score)
+	g.HighScoreText = "High Score: " + strconv.Itoa(g.HighScore)
 }
 
 func (g *game) CheckGameOver() {
@@ -99,6 +109,7 @@ func (g *game) CheckGameOver() {
 			g.HighScore = g.Score
 		}
 		g.Score = 0
+		g.updateScoreText()
 		g.TickRate = tickRateInitial
 		g.Snake = NewSnake()
 		g.SpawnFood()
@@ -125,6 +136,7 @@ func (g *game) SpawnFood() {
 }
 
 type Snake struct {
+	// TODO: change to [600]Cell for performance
 	Cells     []Cell
 	Direction Direction
 }
